@@ -122,6 +122,14 @@ kapp delete -a simple-app
 
 There is currently no functionality in kbld to remove pushed images from registry.
 
+## Automated pull request deployment
+
+The `Deploy pull request` workflow builds and pushes an image to Amazon ECR, then deploys it to the shared `default` namespace when a pull request is opened, reopened, or updated. Only pull requests from branches in this repository are deployed; pull requests from forks are skipped. Because the cluster is shared, the most recent successful workflow deployment determines the running application.
+
+Apply the Terraform changes from `infra/` before using the workflow; this updates the OIDC trust policy and EKS/node group version. Configure the repository Actions secret `AWS_ROLE_ARN` with the `github_actions_role_arn` Terraform output. The workflow assumes this role using GitHub OIDC; it does not use long-lived AWS credentials. The workflow's region, ECR repository, and EKS cluster name should match `aws_region`, `project_name`, and the corresponding Terraform resources.
+
+The EKS version currently configured in Terraform is `1.32`, the next minor after the existing cluster's `1.31`. Apply upgrades one minor version at a time: after a successful control plane and managed node group upgrade, update `eks_version` to the next minor and apply again until reaching a version in standard support. EKS lists `1.32` in extended support, so it is an interim step, not a long-term target. See [Amazon EKS Kubernetes version lifecycle](https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html) for current support dates.
+
 ## Directory Layout
 
 - [`app.go`](app.go): simple Go HTTP server

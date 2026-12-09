@@ -1,0 +1,7 @@
+.git
+.github
+infra
+*.ini
+*.tfstate
+*.tfstate.*
+*.tfplan

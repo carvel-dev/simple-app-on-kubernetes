@@ -3,6 +3,7 @@
 svc_port: 80
 app_port: 80
 hello_msg: stranger
+image: docker.io/dkalinin/k8s-simple-app
 
 #! Optionally specify image repo to push image to.
 #! If not specified, image will not be pushed to a registry
